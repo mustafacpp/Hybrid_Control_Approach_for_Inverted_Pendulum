@@ -1,47 +1,29 @@
-🦾 The Diffident Pendulum: Hybrid Sigmoid-Blended Control
+# Hybrid Sigmoid-Blended Control for an Inverted Pendulum
 
-🎯 Purpose
-The main goal of this project was to design a hybrid controller for a classic Inverted Pendulum system that 
-doesn't "kick" like a mule.
+## Objective
+This project investigates a hybrid control architecture for a cart-pole (inverted pendulum) system aimed at reducing the mechanical shock caused by abrupt controller transitions.
 
-Usually, when you switch from a Swing-up controller (pumping energy) to an LQR controller (balancing), 
-the transition is a "Hard Switch." This causes a massive jerk that can rattle the motor and vibrate the 
-mechanical structure.
+In standard swing-up-to-balance implementations, transitioning from an energy-based swing-up law to a stabilizing Linear Quadratic Regulator (LQR) relies on a hard switch. This discrete handoff introduces a sudden discontinuity in the control input, producing high instantaneous jerk, actuator stress, and structural vibration.
 
-To fix this, I implemented a Sigmoid Blending logic. Instead of a 0-to-1 jump, the system uses a smooth "S-curve" 
-to gradually hand over control from the energy-based swing-up to the LQR. The objective was maximum smoothness 
-and mechanical longevity.
+To achieve a smoother transition, a sigmoid blending function was implemented to continuously interpolate control authority between the swing-up controller and the LQR along an S-shaped curve. The primary design objective was actuation smoothness and mechanical longevity.
 
-📊 Output & Findings: "The Diffident Behavior"
-The project successfully stabilized the pendulum, but it revealed a specific phenomenon I’ve dubbed "Diffident 
-Behavior" (The Pısırık Controller). While the transition is indeed silky smooth, it came with a heavy price tag 
-in terms of performance.
+## Findings and Observations
+The hybrid controller successfully stabilized the pendulum, but it introduced an overly conservative convergence pattern—termed **"diffident behavior"**—exposing a pronounced trade-off between transition smoothness and closed-loop responsiveness.
 
-1. The Creeping Effect
-Because the sigmoid curve lingers in the transition zone, the LQR gains are "muted" for too long. This causes the 
-cart to settle at a snail's pace.
+### 1. Extended Settling Time (Creeping Response)
+Because the sigmoid function keeps the system inside the intermediate blending zone for too long, effective LQR authority remains attenuated throughout part of the stabilization phase. As a result, the cart converges slowly toward the target position:
+* **Hard switching (baseline):** 9 s settling time
+* **Sigmoid blending:** 30 s settling time
 
-Initial Performance: 9 seconds (Hard Switching).
+### 2. Steady-State Error (Stiction Sensitivity)
+With reduced corrective gain during the final stage of settling, the controller struggles to overcome residual static friction and system damping. In testing, the cart reached within **0.0025 m** of the target position but converged very slowly over an extended tail to close the remaining offset.
 
-Diffident Performance: 30 seconds (Smooth Blending).
+### 3. Smoothness vs. Speed Trade-off
+These results illustrate a standard trade-off in hybrid control design:
+* **Advantage (smoothness):** Eliminates abrupt switching discontinuities, significantly attenuates mechanical jerk, and maintains steady upright regulation with minimal jitter.
+* **Cost (responsiveness):** Increases settling time by more than a factor of three and introduces sluggish, creeping cart dynamics.
 
-2. Steady-State Error
-Due to the low gains during the final stage of settling, the controller became "shy" (diffident). 
-It struggled to overcome the final bits of static friction and system damping.
+## Conclusion
+Continuous sigmoid blending protects the actuator and smooths the handoff from swing-up to stabilization, but an overly gradual transition heavily penalizes settling performance. When fast response is the priority, hard switching (or a steeper transition curve) is preferable; when smooth actuation and reduced mechanical stress take precedence, prolonged settling is the primary trade-off.
 
-Observation: The cart would get within 0.0025 m of the target but would take an eternity to close that final gap.
-
-3. The Great Engineering Trade-off
-This project serves as a perfect case study for the Comfort vs. Speed trade-off in control theory:
-
-High Smoothness: Zero mechanical jerk, "mermer" (marble-like) stability at the top.
-
-High Cost: Extreme settling time and asymptotic creeping.
-
-💡 Conclusion
-In the end, "Diffident Behavior" proves that you can’t have your cake and eat it too. If you want a system that 
-treats your hardware like royalty, you have to accept that it will move with the urgency of a retired officer.
-
-If you need speed, kill the sigmoid. If you need a "smooth jerk," prepare to wait 30 seconds.
-
-!!! There are actually more details (formulation, trade-offs, etc.), that will be explained later. 
+> *Note: Mathematical formulations, blending parameters, and comparative plots will be added in a subsequent update.*
